@@ -176,7 +176,7 @@ for(const name of ['pointerup','pointercancel','lostpointercapture']){
 }
 $('c4guard').addEventListener('click',unlockC4Map);
 $('c4guard').addEventListener('wheel',e=>{e.preventDefault();unlockC4Map()},{passive:false});
-function scheduleC4Reset(delay=0){
+function scheduleC4Reset(delay=500){
   if(mode!=='C4'||c4Phase!=='active'||c4Pointers.size)return;
   clearTimeout(c4Timer);
   c4Timer=setTimeout(()=>{
