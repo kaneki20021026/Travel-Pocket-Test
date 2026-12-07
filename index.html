@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-HK"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Travel Pocket · Maps Lab</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#e3effa;color:#24577d;font:15px system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}section{background:white;border:1px solid #222;border-radius:20px;padding:14px;margin-bottom:12px}h1{font-size:23px}h2{font-size:16px}button,input,select{font:inherit;border:1px solid #a5b9ca;border-radius:9px;padding:10px;background:white;color:inherit}button{cursor:pointer}button.active{background:#286a9d;color:white}nav,.row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}input{width:135px;max-width:48%}.map{height: min(55vh,480px);min-height:300px;position:relative;overflow:hidden;border-radius:12px;background:#eee}iframe{width:100%;height:100%;border:0}.dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:17px;height:17px;border:3px solid white;background:#4285f4;border-radius:50%;box-shadow:0 0 0 1px #4285f4,0 0 0 20px #4285f425;pointer-events:none}.map [hidden]{display:none!important}.dot{z-index:2}.dot::after{content:attr(data-label);position:absolute;top:23px;left:50%;transform:translateX(-50%);white-space:nowrap;background:white;border-radius:7px;padding:3px 7px;color:#24577d;font-size:12px;box-shadow:0 1px 5px #0003}#dotHint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;max-width:90%;width:max-content;background:#fffffff0;border-radius:9px;padding:7px 10px;font-size:12px}#c4guard{position:absolute;inset:0;z-index:3;width:100%;height:100%;background:transparent;border:0;border-radius:0;padding:0;touch-action:none;cursor:grab}#c4guard:focus-visible{outline:3px solid #4285f4;outline-offset:-4px}#gesture{z-index:3;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} .map iframe{transform-origin:50% 50%;display:block}small,p{line-height:1.6}a{color:#286a9d}#log{white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto}</style>
-<main><h1>Google Maps 定位實驗室</h1><p>獨立測試環境 · 不使用 Google Maps API Key · 離開地圖重設版 v5</p><section><nav id="modes"><button data-mode="original">原有地圖</button><button data-mode="A">A 原生權限</button><button data-mode="B">B 紅色圖釘</button><button data-mode="B2">B2 藍色圖釘</button><button data-mode="B3">B3 你的位置</button><button data-mode="B4">B4 藍色＋文字</button><button data-mode="B5">B5 混合方案</button><button data-mode="C4">C4 離開地圖後重設</button><button data-mode="C">C 疊加藍點</button><button data-mode="C3">C3 放手後顯示藍點</button><button data-mode="C2">C2 自訂拖曳縮放</button><button data-mode="E">E GPS 跟隨</button><button data-mode="F1">F1 座標＋底圖商店</button><button data-mode="F2">F2 座標＋搜尋</button><button data-mode="F3">F3 搜尋＋標記參數</button><button data-mode="F4">F4 座標＋near</button></nav><div class="map" id="mapBox"><iframe id="frame" title="Google Maps"></iframe><div class="dot" id="dot" hidden></div><button id="c4guard" hidden aria-label="隱藏藍點並啟用 Google 地圖操作"></button><div id="dotHint" hidden>拖曳／縮放時隱藏，放手載入後顯示</div><div id="gesture" hidden style="position:absolute;inset:0;touch-action:none;cursor:grab"></div></div><p id="desc"></p><div id="c4tools" hidden><button id="c4reset">重新載入／恢復藍點</button><p id="c4status" role="status" aria-live="polite"></p><small>藍點是畫面中央的定位參考，並非 Google 原生位置。分類搜尋可能自行調整中心，因此藍點可能偏離實際位置。離開地圖後會以定位座標及所選分類重新載入，原本拖曳／縮放的視角不保留。</small></div><div id="b5tools" hidden><label>混合參數 <select id="b5variant"><option value="near">座標＋near＋搜尋提示</option><option value="marker">分類搜尋＋座標標記</option><option value="query">座標＋分類搜尋字串</option><option value="layer">座標＋底圖 POI（對照）</option></select></label><small>前三種是未獲官方支援的實驗，可能只顯示搜尋結果或座標。第四種不執行分類搜尋。</small></div><div id="c3tools" hidden><button id="restoreDot">返回定位點／顯示藍點</button><p id="dotStatus" role="status" aria-live="polite"></p><small>藍點標示本次載入座標；未取得 GPS 時為示範位置。本模式顯示底圖商店，不執行分類搜尋。直接拖曳或雙指縮放，不用先點一下。全部手指離開後才更新；輕觸或觸控中斷不重載。位置按手勢推算，仍需驗證對齊效果。</small></div><div id="c2tools" hidden><button id="zin">＋</button> <button id="zout">－</button> <button id="recenter">返回定位點</button> <small>自訂手勢模式：放手後重新載入 Google 地圖；不能直接操作 iframe。</small></div><p id="params" style="overflow-wrap:anywhere;font-size:12px"></p><div class="row"><label><input style="width:auto" type="checkbox" id="pinCheck"> 定位標記可見</label><label><input style="width:auto" type="checkbox" id="shopCheck"> 附近店舖可見</label><label><input style="width:auto" type="checkbox" id="zoomCheck"> 拖曳及縮放後位置正確</label></div><div class="row"><input id="lat" aria-label="緯度" type="number" step="any" value="35.681236"><input id="lng" aria-label="經度" type="number" step="any" value="139.767125"><select id="zoom" aria-label="縮放"><option>13</option><option>15</option><option selected>17</option><option>19</option></select><select id="term" aria-label="搜尋"><option value="restaurant">餐廳</option><option value="convenience store">便利店</option><option value="train station">車站</option><option value="">不搜尋</option></select></div><div class="row"><button id="gps">取得 GPS</button><button id="watch">開始 GPS 追蹤</button><button id="reload">重新置中／載入</button></div><p id="status">東京站示範座標，未取得 GPS。</p><a id="external" target="_blank" rel="noopener">外部開啟相同地圖</a></section><section><h2>測試紀錄</h2><div id="log"></div></section><small>F1–F4 不需要 GPS 追蹤，請使用地圖內建縮放及拖曳測試，切勿將固定畫面藍點視為正確定位。F2–F4 為未驗證參數實驗。GPS 僅在本頁記憶體使用，載入地圖時座標會傳送至 Google。C/E 藍點是畫面疊加，並非原生定位；拖曳後可能偏離。E 僅在 GPS 位移達 30 米且距上次載入至少 15 秒時重載地圖。</small></main>
+<style>*{box-sizing:border-box}body{margin:0;background:#e3effa;color:#24577d;font:15px system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px}section{background:white;border:1px solid #222;border-radius:20px;padding:14px;margin-bottom:12px}h1{font-size:23px}h2{font-size:16px}button,input,select{font:inherit;border:1px solid #a5b9ca;border-radius:9px;padding:10px;background:white;color:inherit}button{cursor:pointer}button.active{background:#286a9d;color:white}nav,.row{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}input{width:135px;max-width:48%}.map{height: min(55vh,480px);min-height:300px;position:relative;overflow:hidden;border-radius:12px;background:#eee}iframe{width:100%;height:100%;border:0}.dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:17px;height:17px;border:3px solid white;background:#4285f4;border-radius:50%;box-shadow:0 0 0 1px #4285f4,0 0 0 20px #4285f425;pointer-events:none}.map [hidden]{display:none!important}.dot{z-index:2}.dot::after{content:attr(data-label);position:absolute;top:23px;left:50%;transform:translateX(-50%);white-space:nowrap;background:white;border-radius:7px;padding:3px 7px;color:#24577d;font-size:12px;box-shadow:0 1px 5px #0003}#dotHint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;max-width:90%;width:max-content;background:#fffffff0;border-radius:9px;padding:7px 10px;font-size:12px}#c4guard{position:absolute;inset:0;z-index:3;width:100%;height:100%;background:transparent;border:0;border-radius:0;padding:0;touch-action:none;cursor:grab}#c4guard:focus-visible{outline:3px solid #4285f4;outline-offset:-4px}#gesture{z-index:3;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} .map iframe{transform-origin:50% 50%;display:block}.map iframe.c4-frame{position:absolute;inset:0;background:white;z-index:1}.map iframe.c4-standby{z-index:0;pointer-events:none}small,p{line-height:1.6}a{color:#286a9d}#log{white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto}</style>
+<main><h1>Google Maps 定位實驗室</h1><p>獨立測試環境 · 不使用 Google Maps API Key · 背景預載版 v6</p><section><nav id="modes"><button data-mode="original">原有地圖</button><button data-mode="A">A 原生權限</button><button data-mode="B">B 紅色圖釘</button><button data-mode="B2">B2 藍色圖釘</button><button data-mode="B3">B3 你的位置</button><button data-mode="B4">B4 藍色＋文字</button><button data-mode="B5">B5 混合方案</button><button data-mode="C4">C4 離開地圖後重設</button><button data-mode="C">C 疊加藍點</button><button data-mode="C3">C3 放手後顯示藍點</button><button data-mode="C2">C2 自訂拖曳縮放</button><button data-mode="E">E GPS 跟隨</button><button data-mode="F1">F1 座標＋底圖商店</button><button data-mode="F2">F2 座標＋搜尋</button><button data-mode="F3">F3 搜尋＋標記參數</button><button data-mode="F4">F4 座標＋near</button></nav><div class="map" id="mapBox"><iframe id="frame" title="Google Maps"></iframe><div class="dot" id="dot" hidden></div><button id="c4guard" hidden aria-label="隱藏藍點並啟用 Google 地圖操作"></button><div id="dotHint" hidden>拖曳／縮放時隱藏，放手載入後顯示</div><div id="gesture" hidden style="position:absolute;inset:0;touch-action:none;cursor:grab"></div></div><p id="desc"></p><div id="c4tools" hidden><button id="c4reset">重新載入／恢復藍點</button><p id="c4status" role="status" aria-live="polite"></p><small>藍點是畫面中央的定位參考，並非 Google 原生位置。分類搜尋可能自行調整中心，因此藍點可能偏離實際位置。離開地圖後切換至預載的定位座標及所選分類，原本拖曳／縮放的視角不保留。預載未完成時保留舊畫面；網路及 Google 圖磚仍可能影響顯示速度。</small></div><div id="b5tools" hidden><label>混合參數 <select id="b5variant"><option value="near">座標＋near＋搜尋提示</option><option value="marker">分類搜尋＋座標標記</option><option value="query">座標＋分類搜尋字串</option><option value="layer">座標＋底圖 POI（對照）</option></select></label><small>前三種是未獲官方支援的實驗，可能只顯示搜尋結果或座標。第四種不執行分類搜尋。</small></div><div id="c3tools" hidden><button id="restoreDot">返回定位點／顯示藍點</button><p id="dotStatus" role="status" aria-live="polite"></p><small>藍點標示本次載入座標；未取得 GPS 時為示範位置。本模式顯示底圖商店，不執行分類搜尋。直接拖曳或雙指縮放，不用先點一下。全部手指離開後才更新；輕觸或觸控中斷不重載。位置按手勢推算，仍需驗證對齊效果。</small></div><div id="c2tools" hidden><button id="zin">＋</button> <button id="zout">－</button> <button id="recenter">返回定位點</button> <small>自訂手勢模式：放手後重新載入 Google 地圖；不能直接操作 iframe。</small></div><p id="params" style="overflow-wrap:anywhere;font-size:12px"></p><div class="row"><label><input style="width:auto" type="checkbox" id="pinCheck"> 定位標記可見</label><label><input style="width:auto" type="checkbox" id="shopCheck"> 附近店舖可見</label><label><input style="width:auto" type="checkbox" id="zoomCheck"> 拖曳及縮放後位置正確</label></div><div class="row"><input id="lat" aria-label="緯度" type="number" step="any" value="35.681236"><input id="lng" aria-label="經度" type="number" step="any" value="139.767125"><select id="zoom" aria-label="縮放"><option>13</option><option>15</option><option selected>17</option><option>19</option></select><select id="term" aria-label="搜尋"><option value="restaurant">餐廳</option><option value="convenience store">便利店</option><option value="train station">車站</option><option value="">不搜尋</option></select></div><div class="row"><button id="gps">取得 GPS</button><button id="watch">開始 GPS 追蹤</button><button id="reload">重新置中／載入</button></div><p id="status">東京站示範座標，未取得 GPS。</p><a id="external" target="_blank" rel="noopener">外部開啟相同地圖</a></section><section><h2>測試紀錄</h2><div id="log"></div></section><small>F1–F4 不需要 GPS 追蹤，請使用地圖內建縮放及拖曳測試，切勿將固定畫面藍點視為正確定位。F2–F4 為未驗證參數實驗。GPS 僅在本頁記憶體使用，載入地圖時座標會傳送至 Google。C/E 藍點是畫面疊加，並非原生定位；拖曳後可能偏離。E 僅在 GPS 位移達 30 米且距上次載入至少 15 秒時重載地圖。</small></main>
 <script>
 const $=id=>document.getElementById(id);
 let view=null;const pointers=new Map();let start=null;
@@ -134,7 +134,7 @@ layer.addEventListener('wheel',e=>{
   gestureMoved=true;previewGesture();finishGesture();
 },{passive:false});
 window.addEventListener('blur',()=>{if(gestureOrigin)cancelGesture()});
-let mode='C4',watch=null,last=null,lastTime=0,count=0;const desc={original:'原有 Cheap.com 嵌入方式。',A:'允許 iframe 使用定位權限；不保證原生藍點。',B:'搜尋指定經緯度，測試原生紅色圖釘。',B2:'實驗：原生座標圖釘＋藍色 markers 參數（舊式 iframe 可能忽略）。',B3:'實驗：座標後附加「你的位置」，可能被當成搜尋字串。',B4:'實驗：同時測試藍色 markers 及「你的位置」文字。',B5:'原生 iframe 混合參數實驗，不攔截手勢、不疊加圖釘。',C4:'先點一下隱藏藍點，再使用 Google 原生地圖；點擊地圖外或捲動頁面後重新載入並恢復藍點。',C:'固定中央藍點；拖曳地圖測試偏移。',C3:'拖曳／縮放時隱藏藍點；所有手指放開後載入新地圖，再按座標推算藍點位置。此模式不能直接點選 Google 店舖。',C2:'實驗：自行控制地圖中心與縮放，以 Web Mercator 投影計算藍點。Google 搜尋可能自行改變中心，造成偏差。',E:'GPS 追蹤期間按門檻重載地圖；中央藍點仍不保證準確。',F1:'原生座標圖釘，放大至 17–19 級觀察 Google 底圖原有商店標記（不是分類搜尋結果）。',F2:'實驗：將分類及座標組合為搜尋字串，觀察是否保留座標標記。',F3:'實驗：搜尋分類並附加 markers 參數；此參數未獲舊式 iframe 官方支援。',F4:'實驗：座標作為 q，分類作為 near 參數；可能被忽略。'};
+let mode='C4',watch=null,last=null,lastTime=0,count=0;const desc={original:'原有 Cheap.com 嵌入方式。',A:'允許 iframe 使用定位權限；不保證原生藍點。',B:'搜尋指定經緯度，測試原生紅色圖釘。',B2:'實驗：原生座標圖釘＋藍色 markers 參數（舊式 iframe 可能忽略）。',B3:'實驗：座標後附加「你的位置」，可能被當成搜尋字串。',B4:'實驗：同時測試藍色 markers 及「你的位置」文字。',B5:'原生 iframe 混合參數實驗，不攔截手勢、不疊加圖釘。',C4:'先點一下隱藏藍點，再使用 Google 原生地圖；背景預載重設畫面，點擊地圖外或捲動頁面後切換並恢復藍點。',C:'固定中央藍點；拖曳地圖測試偏移。',C3:'拖曳／縮放時隱藏藍點；所有手指放開後載入新地圖，再按座標推算藍點位置。此模式不能直接點選 Google 店舖。',C2:'實驗：自行控制地圖中心與縮放，以 Web Mercator 投影計算藍點。Google 搜尋可能自行改變中心，造成偏差。',E:'GPS 追蹤期間按門檻重載地圖；中央藍點仍不保證準確。',F1:'原生座標圖釘，放大至 17–19 級觀察 Google 底圖原有商店標記（不是分類搜尋結果）。',F2:'實驗：將分類及座標組合為搜尋字串，觀察是否保留座標標記。',F3:'實驗：搜尋分類並附加 markers 參數；此參數未獲舊式 iframe 官方支援。',F4:'實驗：座標作為 q，分類作為 near 參數；可能被忽略。'};
 let hasGPS=false,c3Ready=false,wheelTimer=null;
 function hideDotForInteraction(){
   if(mode!=='C3')return;
@@ -152,9 +152,11 @@ function resetC4State(){
 function hideC4Dot(){
   if(mode!=='C4')return;
   clearTimeout(c4Timer);c4Timer=null;
+  c4Pending=null;
   c4Phase='active';
+  const url=c4URL();if(url)ensureC4Preload(url);
   $('dot').hidden=true;$('dotHint').hidden=true;
-  $('c4status').textContent='藍點已隱藏。放開後可操作 Google 原生地圖；點擊地圖外或捲動頁面會重新載入。';
+  $('c4status').textContent='藍點已隱藏，可操作 Google 原生地圖。背景正在準備重設畫面，離開地圖後切換。';
 }
 function unlockC4Map(){
   if(mode!=='C4'||c4Pointers.size)return;
@@ -174,14 +176,14 @@ for(const name of ['pointerup','pointercancel','lostpointercapture']){
 }
 $('c4guard').addEventListener('click',unlockC4Map);
 $('c4guard').addEventListener('wheel',e=>{e.preventDefault();unlockC4Map()},{passive:false});
-function scheduleC4Reset(){
+function scheduleC4Reset(delay=0){
   if(mode!=='C4'||c4Phase!=='active'||c4Pointers.size)return;
   clearTimeout(c4Timer);
   c4Timer=setTimeout(()=>{
     c4Timer=null;
     if(mode!=='C4'||c4Phase!=='active'||c4Pointers.size)return;
     view=null;load();
-  },280);
+  },delay);
 }
 document.addEventListener('pointerdown',e=>{
   if($('mapBox').contains(e.target))return;
@@ -194,12 +196,112 @@ document.addEventListener('click',e=>{
   if(e.target.closest&&e.target.closest('#gps,#watch,#lat,#lng'))return;
   scheduleC4Reset();
 },{capture:true,passive:true});
-window.addEventListener('scroll',scheduleC4Reset,{passive:true});
+window.addEventListener('scroll',()=>scheduleC4Reset(180),{passive:true});
 $('c4reset').onclick=()=>{view=null;load()};
+
+let c4Standby=null,c4Pending=null;
+function c4URL(){
+  const c=coords();if(!c)return null;
+  const u=new URL('https://maps.google.com/maps');
+  u.search=new URLSearchParams({output:'embed',hl:'zh-TW',z:$('zoom').value,ll:c.join(',')});
+  if($('term').value)u.searchParams.set('q',$('term').value+' near '+c.join(','));
+  return u.href;
+}
+function discardC4Preload(){
+  const old=c4Standby;c4Standby=null;c4Pending=null;
+  if(old){
+    clearTimeout(old.settleTimer);clearTimeout(old.timeoutTimer);
+    old.frame.remove();
+  }
+}
+function ensureC4Preload(url){
+  if(c4Standby&&c4Standby.url===url)return c4Standby;
+  discardC4Preload();
+  const f=document.createElement('iframe');
+  f.id='c4preload';f.className='c4-frame c4-standby';
+  f.title='背景準備中的 Google 地圖';f.tabIndex=-1;f.inert=true;
+  f.setAttribute('aria-hidden','true');
+  f.referrerPolicy='strict-origin-when-cross-origin';f.loading='eager';
+  const entry={frame:f,url,ready:false,settleTimer:null,timeoutTimer:null};
+  c4Standby=entry;
+  const failed=()=>{
+    if(c4Standby!==entry)return;
+    const pending=c4Pending===entry;
+    discardC4Preload();
+    if(mode==='C4'&&pending){
+      c4Phase='active';
+      $('c4guard').hidden=true;
+      $('c4status').textContent='新地圖暫未載入，保留原有畫面。可按「重新載入／恢復藍點」再試。';
+    }
+  };
+  f.addEventListener('error',failed);
+  f.addEventListener('load',()=>{
+    if(c4Standby!==entry||mode!=='C4')return;
+    clearTimeout(entry.settleTimer);
+    // Cross-origin iframe load cannot report Google's tile readiness.
+    // Keep this full-size frame mounted behind the active one, then allow a short settling period.
+    entry.settleTimer=setTimeout(()=>{
+      if(c4Standby!==entry||mode!=='C4')return;
+      entry.ready=true;clearTimeout(entry.timeoutTimer);
+      log('C4 背景地圖已載入');
+      if(c4Pending===entry)commitC4Preload(entry);
+    },350);
+  });
+  entry.timeoutTimer=setTimeout(failed,20000);
+  f.src=url;$('mapBox').appendChild(f);
+  log('背景載入請求 #'+(++count)+' · C4');
+  return entry;
+}
+function commitC4Preload(entry){
+  if(mode!=='C4'||c4Standby!==entry||c4Pending!==entry||!entry.ready)return;
+  if(entry.url!==c4URL()){loadC4();return}
+  clearTimeout(entry.settleTimer);clearTimeout(entry.timeoutTimer);
+  c4Standby=null;c4Pending=null;
+  resetC4State();
+  const old=$('frame'),next=entry.frame;
+  // Never move/reinsert the preloaded iframe: doing so can reload its browsing context.
+  old.removeAttribute('id');
+  next.id='frame';next.className='c4-frame';next.title='Google Maps';
+  next.inert=false;next.removeAttribute('aria-hidden');next.tabIndex=-1;
+  old.remove();
+  c4Phase='armed';$('c4guard').hidden=false;
+  $('dot').style.left='50%';$('dot').style.top='50%';
+  $('dot').dataset.label=hasGPS?'定位參考（可能偏移）':'示範位置（未定位）';
+  $('dot').hidden=false;$('dotHint').hidden=false;
+  $('c4status').textContent='地圖已就緒。點一下隱藏藍點；離開後切換至預載畫面。';
+  last=coords();lastTime=Date.now();
+  log('C4 切換完成；預載 iframe 留在原位，沒有重設 src');
+  // Exactly one spare map; do not keep old interacted maps or preload a queue.
+  ensureC4Preload(entry.url);
+}
+function loadC4(){
+  const url=c4URL();
+  if(!url){$('status').textContent='座標無效';return}
+  clearGesture();c3Ready=false;resetC4State();
+  c4Phase='waiting';
+  $('dot').hidden=true;$('dotHint').hidden=true;
+  $('gesture').hidden=true;$('c2tools').hidden=true;$('c3tools').hidden=true;
+  $('b5tools').hidden=true;$('c4tools').hidden=false;$('term').disabled=false;
+  $('frame').className='c4-frame';
+  // Keep the active iframe, its src and its rendered map untouched while loading.
+  $('frame').tabIndex=0;
+  $('dotHint').textContent='先點一下隱藏藍點，再操作地圖';
+  $('desc').textContent=desc.C4;$('params').textContent=new URL(url).search;
+  $('external').href=url;
+  for(const id of ['pinCheck','shopCheck','zoomCheck'])$(id).checked=false;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  $('c4status').textContent='正在準備地圖，載入完成前保留目前畫面…';
+  const entry=ensureC4Preload(url);c4Pending=entry;
+  if(entry.ready)commitC4Preload(entry);
+}
+window.addEventListener('pageshow',e=>{
+  if(e.persisted&&mode==='C4')loadC4();
+});
+
 function log(s){$('log').textContent=new Date().toLocaleTimeString()+' '+s+'\n'+$('log').textContent.slice(0,3000)}
 function coords(){const a=Number($('lat').value),b=Number($('lng').value);return $('lat').value&&$('lng').value&&Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
 $('b5variant').onchange=()=>load();
-function load(){resetC4State();clearGesture();c3Ready=false;const c=coords();if(!c){$('status').textContent='座標無效';return}const q=mode==='B'?c.join(','):$('term').value;const u=new URL('https://maps.google.com/maps');u.search=new URLSearchParams({output:'embed',hl:'zh-TW',z:$('zoom').value,ll:c.join(',')});if(q)u.searchParams.set('q',q);if(['B2','B3','B4'].includes(mode)){const coordinate=c.join(',');u.searchParams.set('q',mode==='B2'?coordinate:coordinate+'(你的位置)');if(mode!=='B3')u.searchParams.set('markers','color:blue|'+coordinate);}const coord=c.join(','),term=$('term').value;$('b5tools').hidden=mode!=='B5';if(mode==='B5'){const v=$('b5variant').value;u.searchParams.set('q',coord);if(v==='near'&&term){u.searchParams.set('near',term);u.searchParams.set('query',term);}if(v==='marker'&&term){u.searchParams.set('q',term);u.searchParams.set('markers',coord);}if(v==='query'&&term)u.searchParams.set('q',coord+' '+term);if(v==='layer')u.searchParams.set('z','19');}if(mode==='C4'&&term)u.searchParams.set('q',term+' near '+coord);if(mode==='F1')u.searchParams.set('q',coord);if(mode==='F2')u.searchParams.set('q',term?term+' near '+coord:coord);if(mode==='F3'){u.searchParams.set('q',term||coord);u.searchParams.set('markers',coord)}if(mode==='F4'){u.searchParams.set('q',coord);if(term)u.searchParams.set('near',term)}$('params').textContent=u.search;for(const id of ['pinCheck','shopCheck','zoomCheck'])$(id).checked=false;if(['C2','C3'].includes(mode)){if(!view)view={lat:c[0],lng:c[1],z:Number($('zoom').value)};u.searchParams.set('ll',view.lat+','+view.lng);u.searchParams.set('z',String(view.z));}if(mode==='C3'){u.searchParams.delete('q');u.searchParams.delete('markers');} $('params').textContent=u.search;const f=document.createElement('iframe');f.id='frame';f.title='Google Maps';f.referrerPolicy='strict-origin-when-cross-origin';if(mode==='A')f.allow='geolocation; fullscreen';
+function load(){if(mode==='C4'){loadC4();return}discardC4Preload();resetC4State();clearGesture();c3Ready=false;const c=coords();if(!c){$('status').textContent='座標無效';return}const q=mode==='B'?c.join(','):$('term').value;const u=new URL('https://maps.google.com/maps');u.search=new URLSearchParams({output:'embed',hl:'zh-TW',z:$('zoom').value,ll:c.join(',')});if(q)u.searchParams.set('q',q);if(['B2','B3','B4'].includes(mode)){const coordinate=c.join(',');u.searchParams.set('q',mode==='B2'?coordinate:coordinate+'(你的位置)');if(mode!=='B3')u.searchParams.set('markers','color:blue|'+coordinate);}const coord=c.join(','),term=$('term').value;$('b5tools').hidden=mode!=='B5';if(mode==='B5'){const v=$('b5variant').value;u.searchParams.set('q',coord);if(v==='near'&&term){u.searchParams.set('near',term);u.searchParams.set('query',term);}if(v==='marker'&&term){u.searchParams.set('q',term);u.searchParams.set('markers',coord);}if(v==='query'&&term)u.searchParams.set('q',coord+' '+term);if(v==='layer')u.searchParams.set('z','19');}if(mode==='C4'&&term)u.searchParams.set('q',term+' near '+coord);if(mode==='F1')u.searchParams.set('q',coord);if(mode==='F2')u.searchParams.set('q',term?term+' near '+coord:coord);if(mode==='F3'){u.searchParams.set('q',term||coord);u.searchParams.set('markers',coord)}if(mode==='F4'){u.searchParams.set('q',coord);if(term)u.searchParams.set('near',term)}$('params').textContent=u.search;for(const id of ['pinCheck','shopCheck','zoomCheck'])$(id).checked=false;if(['C2','C3'].includes(mode)){if(!view)view={lat:c[0],lng:c[1],z:Number($('zoom').value)};u.searchParams.set('ll',view.lat+','+view.lng);u.searchParams.set('z',String(view.z));}if(mode==='C3'){u.searchParams.delete('q');u.searchParams.delete('markers');} $('params').textContent=u.search;const f=document.createElement('iframe');f.id='frame';f.title='Google Maps';f.referrerPolicy='strict-origin-when-cross-origin';if(mode==='A')f.allow='geolocation; fullscreen';
 $('dotHint').hidden=true;
 $('c3tools').hidden=mode!=='C3';
 $('c4tools').hidden=mode!=='C4';
@@ -231,5 +333,5 @@ f.src=u.href;$('frame').replaceWith(f);$('external').href=u.href;$('dot').hidden
 function distance(a,b){const r=Math.PI/180,d=(b[0]-a[0])*r,e=(b[1]-a[1])*r;return 12742000*Math.asin(Math.min(1,Math.sqrt(Math.sin(d/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(e/2)**2)))}
 function position(p,once){hasGPS=true;const c=[p.coords.latitude,p.coords.longitude];$('lat').value=c[0].toFixed(7);$('lng').value=c[1].toFixed(7);$('status').textContent='GPS 精確度約 '+Math.round(p.coords.accuracy)+' 米 · '+new Date().toLocaleTimeString();log('GPS 更新');if(once)view=null;if(once||(mode==='E'&&(!last||distance(last,c)>=30&&Date.now()-lastTime>=15000)))load()}
 function error(e){$('status').textContent='定位失敗：'+e.message;log('GPS 錯誤 '+e.code)}
-const options={enableHighAccuracy:true,timeout:15000,maximumAge:0};$('gps').onclick=()=>{if(!navigator.geolocation)return log('不支援定位');navigator.geolocation.getCurrentPosition(p=>position(p,true),error,options)};$('watch').onclick=()=>{if(!navigator.geolocation)return log('不支援定位');if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;$('watch').textContent='開始 GPS 追蹤';log('停止追蹤')}else{watch=navigator.geolocation.watchPosition(p=>position(p,false),error,options);$('watch').textContent='停止 GPS 追蹤';log('開始追蹤')}};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;view=null;if(mode.startsWith('F')&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null;$('watch').textContent='開始 GPS 追蹤'}if(mode==='F1')$('zoom').value='17';load()});$('reload').onclick=()=>{view=null;load()};$('zoom').onchange=()=>{view=null;load()};$('term').onchange=load;for(const id of ['lat','lng'])$(id).addEventListener('change',()=>{hasGPS=false;if(['C3','C4'].includes(mode)){view=null;load()}});window.addEventListener('pagehide',()=>{resetC4State();cancelGesture();if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;$('watch').textContent='開始 GPS 追蹤'});load();
+const options={enableHighAccuracy:true,timeout:15000,maximumAge:0};$('gps').onclick=()=>{if(!navigator.geolocation)return log('不支援定位');navigator.geolocation.getCurrentPosition(p=>position(p,true),error,options)};$('watch').onclick=()=>{if(!navigator.geolocation)return log('不支援定位');if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;$('watch').textContent='開始 GPS 追蹤';log('停止追蹤')}else{watch=navigator.geolocation.watchPosition(p=>position(p,false),error,options);$('watch').textContent='停止 GPS 追蹤';log('開始追蹤')}};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;view=null;if(mode.startsWith('F')&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null;$('watch').textContent='開始 GPS 追蹤'}if(mode==='F1')$('zoom').value='17';load()});$('reload').onclick=()=>{view=null;load()};$('zoom').onchange=()=>{view=null;load()};$('term').onchange=load;for(const id of ['lat','lng'])$(id).addEventListener('change',()=>{hasGPS=false;if(['C3','C4'].includes(mode)){view=null;load()}});window.addEventListener('pagehide',()=>{discardC4Preload();resetC4State();cancelGesture();if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;$('watch').textContent='開始 GPS 追蹤'});load();
 </script></html>
